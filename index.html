@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hillside Paddy Sluices</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game-container">
+    <header>
+        <h1>🌾 HILLSIDE PADDY SLUICES</h1>
+        <p>Restore the ancient terrace mechanisms!</p>
+    </header>
+
+    <div class="hud">
+        <div>Level: <span id="level">1</span></div>
+        <div>Health: <span id="health">❤️❤️❤️</span></div>
+        <div>Score: <span id="score">0</span></div>
+        <div>Water: <span id="water">25%</span></div>
+    </div>
+
+    <div class="water-container">
+        <div id="waterBar"></div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+        <div id="menu" class="menu">
+            <h2 id="menuTitle">HILLSIDE PADDY SLUICES</h2>
+            <p id="menuText">
+                Align the laser, rotate the gears and control the water.
+            </p>
+            <button id="startButton">START GAME</button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>CONTROLS</h3>
+        <p>← → Move | W Jump | E Rotate Gear / Open Drain</p>
+        <p>Mouse Click: Rotate Gear | R: Restart</p>
+    </div>
+
+    <div class="objective">
+        <h3>OBJECTIVE</h3>
+        <p id="objective">
+            Rotate the gear and align the laser with the target.
+        </p>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

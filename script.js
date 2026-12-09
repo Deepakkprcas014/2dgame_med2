@@ -1,0 +1,615 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let level = 1;
+let score = 0;
+let health = 3;
+let water = 25;
+let playing = false;
+let gameOver = false;
+let lastTime = 0;
+let elapsed = 0;
+let keys = {};
+
+const player = {
+    x: 70,
+    y: 360,
+    w: 28,
+    h: 40,
+    vx: 0,
+    vy: 0,
+    grounded: false
+};
+
+let platforms = [];
+let gears = [];
+let targets = [];
+let drain = {x: 820, y: 390, open: false};
+
+const gravity = 900;
+
+function setupLevel() {
+    player.x = 70;
+    player.y = 360;
+    player.vx = 0;
+    player.vy = 0;
+
+    water = level === 1 ? 25 : 45;
+    elapsed = 0;
+    drain.open = false;
+
+    platforms = [
+        {x: 0, y: 450, w: 240, h: 50},
+        {x: 280, y: 410, w: 170, h: 90},
+        {x: 490, y: 365, w: 170, h: 135},
+        {x: 700, y: 420, w: 200, h: 80}
+    ];
+
+    if (level === 1) {
+        gears = [
+            {x: 450, y: 300, angle: 0, speed: 0}
+        ];
+
+        targets = [
+            {x: 750, y: 200, active: false}
+        ];
+
+        $("objective").textContent =
+            "Rotate the gear and aim the laser at the target. Open the drain!";
+    } else {
+        gears = [
+            {x: 400, y: 290, angle: 0, speed: 0},
+            {x: 550, y: 250, angle: 0, speed: 0}
+        ];
+
+        targets = [
+            {x: 680, y: 145, active: false},
+            {x: 810, y: 260, active: false}
+        ];
+
+        $("objective").textContent =
+            "Align both laser targets and open the drainage gate before overflow!";
+    }
+
+    updateHUD();
+}
+
+function startGame() {
+    level = 1;
+    score = 0;
+    health = 3;
+    gameOver = false;
+    playing = true;
+
+    $("menu").classList.add("hidden");
+
+    setupLevel();
+}
+
+function updateHUD() {
+    $("level").textContent = level;
+    $("health").textContent = "❤️".repeat(health);
+    $("score").textContent = score;
+    $("water").textContent = Math.round(water) + "%";
+    $("waterBar").style.width = water + "%";
+}
+
+function distance(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+}
+
+function collision(a, b) {
+    return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+    );
+}
+
+// PLAYER MOVEMENT
+function updatePlayer(dt) {
+    player.vx = 0;
+
+    if (keys.ArrowLeft || keys.KeyA) {
+        player.vx = -210;
+    }
+
+    if (keys.ArrowRight || keys.KeyD) {
+        player.vx = 210;
+    }
+
+    player.x += player.vx * dt;
+    player.x = Math.max(0, Math.min(872, player.x));
+
+    player.vy += gravity * dt;
+    player.y += player.vy * dt;
+
+    player.grounded = false;
+
+    platforms.forEach(p => {
+        if (
+            collision(player, p) &&
+            player.vy >= 0 &&
+            player.y + player.h - player.vy * dt <= p.y + 8
+        ) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+        }
+    });
+
+    if (
+        (keys.KeyW || keys.ArrowUp || keys.Space) &&
+        player.grounded
+    ) {
+        player.vy = -420;
+        player.grounded = false;
+    }
+
+    if (player.y > 540) {
+        damagePlayer();
+    }
+}
+
+// ROTATE GEARS
+function rotateGear() {
+    if (!playing) return;
+
+    let cx = player.x + player.w / 2;
+    let cy = player.y + player.h / 2;
+
+    let gear = gears.find(g =>
+        distance(cx, cy, g.x, g.y) < 130
+    );
+
+    if (!gear) {
+        return;
+    }
+
+    const index = gears.indexOf(gear);
+    gear.angle += 0.18;
+
+    // Coupled gears rotate in opposite directions.
+    if (gears[index + 1]) {
+        gears[index + 1].angle -= 0.18;
+    }
+
+    score += 5;
+}
+
+// LASER ALIGNMENT
+function checkLaser(gear, target) {
+    const angle = gear.angle - Math.PI / 2;
+
+    const desired = Math.atan2(
+        target.y - gear.y,
+        target.x - gear.x
+    );
+
+    let difference = Math.atan2(
+        Math.sin(angle - desired),
+        Math.cos(angle - desired)
+    );
+
+    return Math.abs(difference) < 0.075;
+}
+
+// WATER AND DRAIN
+function interact() {
+    if (!playing) return;
+
+    let cx = player.x + player.w / 2;
+    let cy = player.y + player.h / 2;
+
+    const nearDrain =
+        distance(cx, cy, drain.x, drain.y) < 120;
+
+    if (nearDrain && !drain.open) {
+        drain.open = true;
+        score += 100;
+        return;
+    }
+
+    rotateGear();
+}
+
+function updateWater(dt) {
+    if (level === 1) {
+        water += dt * 1.3;
+    } else {
+        water += dt * 5;
+    }
+
+    if (drain.open) {
+        water -= dt * 18;
+    }
+
+    water = Math.max(0, Math.min(100, water));
+
+    if (water >= 100) {
+        water = level === 1 ? 30 : 50;
+        damagePlayer();
+    }
+}
+
+// HEALTH
+function damagePlayer() {
+    health--;
+
+    player.x = 70;
+    player.y = 350;
+    player.vy = 0;
+
+    if (health <= 0) {
+        endGame();
+    }
+}
+
+function endGame() {
+    playing = false;
+    gameOver = true;
+
+    showMenu(
+        "GAME OVER",
+        "The monsoon has overflowed the terraces. Try again!",
+        "RESTART"
+    );
+}
+
+// LEVEL COMPLETION
+function checkLevelComplete() {
+    const completed = targets.every(t => t.active);
+
+    if (completed && drain.open) {
+        score += 300;
+
+        if (level === 1) {
+            level = 2;
+            setupLevel();
+            alert("LEVEL 1 COMPLETED! Welcome to the Monsoon Challenge!");
+        } else {
+            playing = false;
+
+            showMenu(
+                "🏆 VICTORY!",
+                "You restored both hillside paddy sluice systems!",
+                "PLAY AGAIN"
+            );
+        }
+    }
+}
+
+function showMenu(title, message, buttonText) {
+    $("menuTitle").textContent = title;
+    $("menuText").textContent = message;
+    $("startButton").textContent = buttonText;
+    $("menu").classList.remove("hidden");
+}
+
+// BACKGROUND
+function drawBackground() {
+    let sky = ctx.createLinearGradient(0, 0, 0, 500);
+
+    if (level === 1) {
+        sky.addColorStop(0, "#83c9c3");
+        sky.addColorStop(1, "#d7e7a4");
+    } else {
+        sky.addColorStop(0, "#334c59");
+        sky.addColorStop(1, "#738879");
+    }
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 900, 500);
+
+    // Mountains
+    for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = [
+            "#829e79",
+            "#638c69",
+            "#477552",
+            "#326548"
+        ][i];
+
+        ctx.beginPath();
+        ctx.moveTo(0, 280 + i * 35);
+
+        for (let x = 0; x <= 900; x += 60) {
+            ctx.lineTo(
+                x,
+                150 + Math.sin(x * 0.012 + i) * 40 + i * 45
+            );
+        }
+
+        ctx.lineTo(900, 500);
+        ctx.lineTo(0, 500);
+        ctx.fill();
+    }
+
+    // Paddy terraces
+    for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 ? "#5caa53" : "#76bd58";
+        ctx.fillRect(0, 310 + i * 30, 900, 25);
+    }
+
+    // Clouds
+    ctx.fillStyle = level === 1 ? "#f0f5df" : "#75858a";
+
+    for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.arc(130 + i * 220, 70, 28, 0, Math.PI * 2);
+        ctx.arc(160 + i * 220, 65, 35, 0, Math.PI * 2);
+        ctx.arc(190 + i * 220, 75, 25, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+// PLATFORM DRAWING
+function drawPlatforms() {
+    platforms.forEach(p => {
+        ctx.fillStyle = "#795c3b";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+
+        ctx.fillStyle = "#9cbd61";
+        ctx.fillRect(p.x, p.y, p.w, 9);
+
+        ctx.fillStyle = "#4c873e";
+
+        for (let x = p.x + 10; x < p.x + p.w; x += 30) {
+            ctx.fillRect(x, p.y + 12, 3, 12);
+        }
+    });
+}
+
+// GEAR DRAWING
+function drawGear(g) {
+    ctx.save();
+
+    ctx.translate(g.x, g.y);
+    ctx.rotate(g.angle);
+
+    ctx.fillStyle = "#d7a343";
+    ctx.strokeStyle = "#704b25";
+    ctx.lineWidth = 5;
+
+    for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.fillRect(-6, -g.r - 5, 12, 18);
+    }
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 37, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#674522";
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+// LASER DRAWING
+function drawLaser(gear, target) {
+    const angle = gear.angle - Math.PI / 2;
+
+    const hit = checkLaser(gear, target);
+
+    let endX = gear.x + Math.cos(angle) * 450;
+    let endY = gear.y + Math.sin(angle) * 450;
+
+    if (hit) {
+        endX = target.x;
+        endY = target.y;
+
+        if (!target.active) {
+            target.active = true;
+            score += 150;
+        }
+    }
+
+    ctx.save();
+
+    ctx.strokeStyle = target.active ? "#7cff80" : "#30f4ff";
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(gear.x, gear.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// TARGETS
+function drawTargets() {
+    targets.forEach(t => {
+        ctx.strokeStyle = t.active ? "#65ff78" : "#ffdc68";
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 8, 0, Math.PI * 2);
+        ctx.stroke();
+    });
+}
+
+// WATER
+function drawWater() {
+    const waterY = 470 - water * 1.2;
+
+    ctx.fillStyle = "rgba(25, 160, 190, 0.65)";
+    ctx.fillRect(0, waterY, 900, 500 - waterY);
+
+    ctx.strokeStyle = "#8df3ee";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+    for (let x = 0; x <= 900; x += 10) {
+        ctx.lineTo(
+            x,
+            waterY + Math.sin(x * 0.04 + elapsed * 3) * 3
+        );
+    }
+
+    ctx.stroke();
+}
+
+// DRAIN
+function drawDrain() {
+    ctx.fillStyle = "#704c2d";
+    ctx.fillRect(drain.x - 15, drain.y - 60, 30, 65);
+
+    ctx.fillStyle = drain.open ? "#63d6a4" : "#b58b4e";
+
+    ctx.fillRect(
+        drain.x - 10,
+        drain.y - 55 + (drain.open ? 35 : 0),
+        20,
+        55
+    );
+
+    ctx.fillStyle = "white";
+    ctx.font = "13px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+        drain.open ? "DRAIN OPEN" : "DRAIN (E)",
+        drain.x,
+        drain.y - 72
+    );
+}
+
+// PLAYER
+function drawPlayer() {
+    ctx.fillStyle = "#263e2c";
+    ctx.fillRect(player.x + 5, player.y + 13, 18, 25);
+
+    ctx.fillStyle = "#edbc83";
+    ctx.beginPath();
+    ctx.arc(
+        player.x + 14,
+        player.y + 10,
+        10,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    ctx.fillStyle = "#315e3d";
+    ctx.fillRect(player.x + 2, player.y + 1, 25, 6);
+
+    ctx.fillStyle = "#e9c36c";
+    ctx.fillRect(player.x + 5, player.y + 38, 8, 4);
+    ctx.fillRect(player.x + 17, player.y + 38, 8, 4);
+}
+
+// COMPLETE DRAWING
+function drawGame() {
+    drawBackground();
+    drawPlatforms();
+    drawWater();
+
+    gears.forEach(g => drawGear(g));
+
+    gears.forEach((g, i) => {
+        if (targets[i]) {
+            drawLaser(g, targets[i]);
+        }
+    });
+
+    drawTargets();
+    drawDrain();
+    drawPlayer();
+
+    ctx.fillStyle = "white";
+    ctx.font = "16px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("HILLSIDE PADDY SLUICES", 20, 30);
+
+    ctx.fillStyle = "#ffe48b";
+    ctx.fillText(
+        "TARGETS: " +
+        targets.filter(t => t.active).length +
+        "/" + targets.length,
+        20,
+        55
+    );
+}
+
+// GAME LOOP
+function gameLoop(timestamp) {
+    const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.033);
+    lastTime = timestamp;
+
+    if (playing) {
+        elapsed += dt;
+
+        updatePlayer(dt);
+        updateWater(dt);
+
+        if (playing) {
+            checkLevelComplete();
+        }
+
+        updateHUD();
+    }
+
+    drawGame();
+    requestAnimationFrame(gameLoop);
+}
+
+// KEYBOARD CONTROLS
+window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (e.code === "KeyE" && !e.repeat) {
+        interact();
+    }
+
+    if (e.code === "KeyR" && playing) {
+        setupLevel();
+    }
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.code] = false;
+});
+
+// MOUSE CONTROL
+canvas.addEventListener("click", e => {
+    if (!playing) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const mx = (e.clientX - rect.left) * 900 / rect.width;
+    const my = (e.clientY - rect.top) * 500 / rect.height;
+
+    gears.forEach(g => {
+        if (distance(mx, my, g.x, g.y) < 65) {
+            g.angle += 0.18;
+        }
+    });
+});
+
+// START BUTTON
+$("startButton").addEventListener("click", startGame);
+
+// INITIAL SCREEN
+setupLevel();
+playing = false;
+
+requestAnimationFrame(gameLoop);
