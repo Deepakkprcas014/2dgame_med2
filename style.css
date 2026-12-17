@@ -58,10 +58,21 @@ header p {
 
 #waterBar.danger {
     background: #ef785f;
+    animation: water-warning .8s ease-in-out infinite alternate;
 }
 
 #waterBar.draining {
     background: #78e2bd;
+}
+
+@keyframes water-warning {
+    from {
+        filter: brightness(1);
+    }
+
+    to {
+        filter: brightness(1.35);
+    }
 }
 
 .canvas-container {
