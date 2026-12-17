@@ -435,6 +435,8 @@ function drawPlatforms() {
 
 // GEAR DRAWING
 function drawGear(g) {
+    const radius = 37;
+
     ctx.save();
 
     ctx.translate(g.x, g.y);
@@ -446,11 +448,11 @@ function drawGear(g) {
 
     for (let i = 0; i < 12; i++) {
         ctx.rotate(Math.PI / 6);
-        ctx.fillRect(-6, -g.r - 5, 12, 18);
+        ctx.fillRect(-6, -radius - 5, 12, 18);
     }
 
     ctx.beginPath();
-    ctx.arc(0, 0, 37, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
