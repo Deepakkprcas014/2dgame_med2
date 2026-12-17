@@ -34,6 +34,8 @@ const gravity = 900;
 const levelConfig = {
     1: {
         startWater: 25,
+        riseRate: 1.3,
+        drainRate: 18,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 280, y: 410, w: 170, h: 90},
@@ -46,6 +48,8 @@ const levelConfig = {
     },
     2: {
         startWater: 45,
+        riseRate: 5,
+        drainRate: 18,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 280, y: 410, w: 170, h: 90},
@@ -64,6 +68,8 @@ const levelConfig = {
     },
     3: {
         startWater: 55,
+        riseRate: 6.5,
+        drainRate: 19,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 250, y: 390, w: 170, h: 110},
@@ -82,6 +88,8 @@ const levelConfig = {
     },
     4: {
         startWater: 65,
+        riseRate: 8,
+        drainRate: 20,
         platforms: [
             {x: 0, y: 450, w: 210, h: 50},
             {x: 240, y: 400, w: 150, h: 100},
@@ -263,20 +271,16 @@ function interact() {
 }
 
 function updateWater(dt) {
-    if (level < Object.keys(levelConfig).length) {
-        water += dt * 1.3;
-    } else {
-        water += dt * 5;
-    }
-
+    const config = levelConfig[level];
+    water += dt * config.riseRate;
     if (drain.open) {
-        water -= dt * 18;
+        water -= dt * config.drainRate;
     }
 
     water = Math.max(0, Math.min(100, water));
 
     if (water >= 100) {
-        water = level === 1 ? 30 : 50;
+        water = config.startWater;
         damagePlayer();
     }
 }
@@ -312,16 +316,16 @@ function checkLevelComplete() {
     if (completed && drain.open) {
         score += 300;
 
-        if (level === 1) {
-            level = 2;
+        if (level < Object.keys(levelConfig).length) {
+            level++;
             setupLevel();
-            alert("LEVEL 1 COMPLETED! Welcome to the Monsoon Challenge!");
+            alert("LEVEL " + (level - 1) + " COMPLETED! Keep restoring the terraces!");
         } else {
             playing = false;
 
             showMenu(
                 "🏆 VICTORY!",
-                "You restored both hillside paddy sluice systems!",
+                "You restored all four hillside paddy sluice systems!",
                 "PLAY AGAIN"
             );
         }
