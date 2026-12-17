@@ -79,6 +79,27 @@ const levelConfig = {
             {x: 800, y: 230, active: false}
         ],
         objective: "The monsoon is rising faster. Align both beams, then drain the terraces!"
+    },
+    4: {
+        startWater: 65,
+        platforms: [
+            {x: 0, y: 450, w: 210, h: 50},
+            {x: 240, y: 400, w: 150, h: 100},
+            {x: 420, y: 350, w: 150, h: 150},
+            {x: 600, y: 400, w: 130, h: 100},
+            {x: 760, y: 440, w: 140, h: 60}
+        ],
+        gears: [
+            {x: 350, y: 280, angle: 0, speed: 0},
+            {x: 510, y: 230, angle: 0, speed: 0},
+            {x: 670, y: 290, angle: 0, speed: 0}
+        ],
+        targets: [
+            {x: 530, y: 120, active: false},
+            {x: 790, y: 170, active: false},
+            {x: 820, y: 310, active: false}
+        ],
+        objective: "Final challenge: align three beams and manage the sluice before overflow!"
     }
 };
 
