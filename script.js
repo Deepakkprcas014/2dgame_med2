@@ -61,6 +61,24 @@ const levelConfig = {
             {x: 810, y: 260, active: false}
         ],
         objective: "Align both laser targets and open the drainage gate before overflow!"
+    },
+    3: {
+        startWater: 55,
+        platforms: [
+            {x: 0, y: 450, w: 240, h: 50},
+            {x: 250, y: 390, w: 170, h: 110},
+            {x: 460, y: 340, w: 180, h: 160},
+            {x: 680, y: 390, w: 220, h: 110}
+        ],
+        gears: [
+            {x: 390, y: 270, angle: 0, speed: 0},
+            {x: 570, y: 220, angle: 0, speed: 0}
+        ],
+        targets: [
+            {x: 680, y: 120, active: false},
+            {x: 800, y: 230, active: false}
+        ],
+        objective: "The monsoon is rising faster. Align both beams, then drain the terraces!"
     }
 };
 
@@ -224,7 +242,7 @@ function interact() {
 }
 
 function updateWater(dt) {
-    if (level === 1) {
+    if (level < Object.keys(levelConfig).length) {
         water += dt * 1.3;
     } else {
         water += dt * 5;
