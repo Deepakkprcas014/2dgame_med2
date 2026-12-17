@@ -261,9 +261,22 @@ function interact() {
     const nearDrain =
         distance(cx, cy, drain.x, drain.y) < 120;
 
-    if (nearDrain && !drain.open) {
-        drain.open = true;
-        score += 100;
+    if (nearDrain) {
+        if (!targets.every(target => target.active)) {
+            $("objective").textContent =
+                "Align every laser target before opening the drain.";
+            return;
+        }
+
+        drain.open = !drain.open;
+        if (drain.open) {
+            score += 100;
+            $("objective").textContent =
+                "Drain open! Keep it open until the water reaches a safe level.";
+        } else {
+            $("objective").textContent =
+                "Drain closed. Reopen it to lower the terrace water.";
+        }
         return;
     }
 
