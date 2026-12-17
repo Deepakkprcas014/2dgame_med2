@@ -44,9 +44,18 @@ header p {
     font-weight: bold;
 }
 
+.hud > div {
+    min-width: 120px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 226, 138, .22);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .05);
+}
+
 .water-container {
     height: 12px;
     background: #163c46;
+    overflow: hidden;
 }
 
 #waterBar {
