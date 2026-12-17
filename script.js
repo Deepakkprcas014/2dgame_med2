@@ -31,6 +31,29 @@ let drain = {x: 820, y: 390, open: false};
 
 const gravity = 900;
 
+const levelPalettes = {
+    1: {
+        sky: ["#83c9c3", "#d7e7a4"],
+        clouds: "#f0f5df",
+        mountains: ["#829e79", "#638c69", "#477552", "#326548"]
+    },
+    2: {
+        sky: ["#526d75", "#a9aa78"],
+        clouds: "#c5d0c0",
+        mountains: ["#718b75", "#587561", "#405e4e", "#30483e"]
+    },
+    3: {
+        sky: ["#566a83", "#c18c70"],
+        clouds: "#d9c9b0",
+        mountains: ["#8b8172", "#716957", "#595845", "#414632"]
+    },
+    4: {
+        sky: ["#334c59", "#738879"],
+        clouds: "#75858a",
+        mountains: ["#697a73", "#52695e", "#3d584b", "#2d463b"]
+    }
+};
+
 const levelConfig = {
     1: {
         startWater: 25,
@@ -361,27 +384,17 @@ function showMenu(title, message, buttonText) {
 
 // BACKGROUND
 function drawBackground() {
+    const palette = levelPalettes[level];
     let sky = ctx.createLinearGradient(0, 0, 0, 500);
-
-    if (level === 1) {
-        sky.addColorStop(0, "#83c9c3");
-        sky.addColorStop(1, "#d7e7a4");
-    } else {
-        sky.addColorStop(0, "#334c59");
-        sky.addColorStop(1, "#738879");
-    }
+    sky.addColorStop(0, palette.sky[0]);
+    sky.addColorStop(1, palette.sky[1]);
 
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 900, 500);
 
     // Mountains
     for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = [
-            "#829e79",
-            "#638c69",
-            "#477552",
-            "#326548"
-        ][i];
+        ctx.fillStyle = palette.mountains[i];
 
         ctx.beginPath();
         ctx.moveTo(0, 280 + i * 35);
@@ -405,7 +418,7 @@ function drawBackground() {
     }
 
     // Clouds
-    ctx.fillStyle = level === 1 ? "#f0f5df" : "#75858a";
+    ctx.fillStyle = palette.clouds;
 
     for (let i = 0; i < 4; i++) {
         ctx.beginPath();
