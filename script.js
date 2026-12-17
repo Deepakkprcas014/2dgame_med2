@@ -669,6 +669,14 @@ function drawGame() {
         20,
         55
     );
+
+    ctx.fillStyle = water <= levelConfig[level].safeWater ? "#9dffb4" : "#ffe48b";
+    ctx.fillText(
+        "SAFE WATER: " + levelConfig[level].safeWater + "%  |  DRAIN: " +
+        (drain.open ? "OPEN" : "CLOSED"),
+        20,
+        80
+    );
 }
 
 // GAME LOOP
