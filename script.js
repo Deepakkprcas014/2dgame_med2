@@ -175,6 +175,7 @@ function updateHUD() {
     $("score").textContent = score;
     $("water").textContent = Math.round(water) + "%";
     $("waterBar").style.width = water + "%";
+    $("waterBar").setAttribute("aria-valuenow", Math.round(water));
     $("waterBar").classList.toggle("danger", water >= 75);
     $("waterBar").classList.toggle("draining", drain.open);
 }
