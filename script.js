@@ -152,6 +152,8 @@ function updateHUD() {
     $("score").textContent = score;
     $("water").textContent = Math.round(water) + "%";
     $("waterBar").style.width = water + "%";
+    $("waterBar").classList.toggle("danger", water >= 75);
+    $("waterBar").classList.toggle("draining", drain.open);
 }
 
 function distance(x1, y1, x2, y2) {
