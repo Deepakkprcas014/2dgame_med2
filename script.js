@@ -422,8 +422,20 @@ function drawBackground() {
 
     // Paddy terraces
     for (let i = 0; i < 6; i++) {
+        const terraceY = 310 + i * 30;
         ctx.fillStyle = i % 2 ? "#5caa53" : "#76bd58";
-        ctx.fillRect(0, 310 + i * 30, 900, 25);
+        ctx.fillRect(0, terraceY, 900, 25);
+
+        ctx.strokeStyle = "rgba(224, 239, 147, 0.6)";
+        ctx.lineWidth = 2;
+        for (let x = 35; x < 900; x += 90) {
+            ctx.beginPath();
+            ctx.moveTo(x, terraceY + 22);
+            ctx.quadraticCurveTo(x - 5, terraceY + 10, x - 12, terraceY + 8);
+            ctx.moveTo(x, terraceY + 22);
+            ctx.quadraticCurveTo(x + 5, terraceY + 10, x + 12, terraceY + 8);
+            ctx.stroke();
+        }
     }
 
     // Clouds
