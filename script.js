@@ -509,16 +509,22 @@ function drawLaser(gear, target) {
 // TARGETS
 function drawTargets() {
     targets.forEach(t => {
+        ctx.save();
         ctx.strokeStyle = t.active ? "#65ff78" : "#ffdc68";
         ctx.lineWidth = 5;
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = t.active ? 18 : 8;
 
         ctx.beginPath();
         ctx.arc(t.x, t.y, 22, 0, Math.PI * 2);
         ctx.stroke();
 
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = t.active ? "#65ff78" : "#ffdc68";
         ctx.beginPath();
-        ctx.arc(t.x, t.y, 8, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(t.x, t.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
     });
 }
 
