@@ -36,6 +36,7 @@ const levelConfig = {
         startWater: 25,
         riseRate: 1.3,
         drainRate: 18,
+        safeWater: 15,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 280, y: 410, w: 170, h: 90},
@@ -50,6 +51,7 @@ const levelConfig = {
         startWater: 45,
         riseRate: 5,
         drainRate: 18,
+        safeWater: 25,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 280, y: 410, w: 170, h: 90},
@@ -70,6 +72,7 @@ const levelConfig = {
         startWater: 55,
         riseRate: 6.5,
         drainRate: 19,
+        safeWater: 28,
         platforms: [
             {x: 0, y: 450, w: 240, h: 50},
             {x: 250, y: 390, w: 170, h: 110},
@@ -90,6 +93,7 @@ const levelConfig = {
         startWater: 65,
         riseRate: 8,
         drainRate: 20,
+        safeWater: 35,
         platforms: [
             {x: 0, y: 450, w: 210, h: 50},
             {x: 240, y: 400, w: 150, h: 100},
@@ -325,8 +329,9 @@ function endGame() {
 // LEVEL COMPLETION
 function checkLevelComplete() {
     const completed = targets.every(t => t.active);
+    const safeWater = water <= levelConfig[level].safeWater;
 
-    if (completed && drain.open) {
+    if (completed && drain.open && safeWater) {
         score += 300;
 
         if (level < Object.keys(levelConfig).length) {
