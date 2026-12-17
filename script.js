@@ -442,9 +442,17 @@ function drawGear(g) {
     ctx.translate(g.x, g.y);
     ctx.rotate(g.angle);
 
-    ctx.fillStyle = "#d7a343";
+    const gearGradient = ctx.createRadialGradient(-12, -12, 4, 0, 0, radius);
+    gearGradient.addColorStop(0, "#ffe28a");
+    gearGradient.addColorStop(0.65, "#d7a343");
+    gearGradient.addColorStop(1, "#8b5c2a");
+
+    ctx.fillStyle = gearGradient;
     ctx.strokeStyle = "#704b25";
     ctx.lineWidth = 5;
+    ctx.shadowColor = "rgba(25, 30, 18, 0.45)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
 
     for (let i = 0; i < 12; i++) {
         ctx.rotate(Math.PI / 6);
