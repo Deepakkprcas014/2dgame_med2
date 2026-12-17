@@ -532,19 +532,25 @@ function drawTargets() {
 function drawWater() {
     const waterY = 470 - water * 1.2;
 
-    ctx.fillStyle = "rgba(25, 160, 190, 0.65)";
+    const waterGradient = ctx.createLinearGradient(0, waterY, 0, 500);
+    waterGradient.addColorStop(0, "rgba(77, 211, 221, 0.72)");
+    waterGradient.addColorStop(1, "rgba(13, 104, 151, 0.9)");
+    ctx.fillStyle = waterGradient;
     ctx.fillRect(0, waterY, 900, 500 - waterY);
 
     ctx.strokeStyle = "#8df3ee";
     ctx.lineWidth = 3;
+    ctx.lineCap = "round";
 
     ctx.beginPath();
 
     for (let x = 0; x <= 900; x += 10) {
-        ctx.lineTo(
-            x,
-            waterY + Math.sin(x * 0.04 + elapsed * 3) * 3
-        );
+        const y = waterY + Math.sin(x * 0.04 + elapsed * 3) * 3;
+        if (x === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
     }
 
     ctx.stroke();
