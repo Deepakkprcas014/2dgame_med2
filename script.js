@@ -10,6 +10,7 @@ let health = 3;
 let water = 25;
 let playing = false;
 let gameOver = false;
+let waitingForNextLevel = false;
 let lastTime = 0;
 let elapsed = 0;
 let keys = {};
@@ -162,6 +163,7 @@ function startGame() {
     score = 0;
     health = 3;
     gameOver = false;
+    waitingForNextLevel = false;
     playing = true;
 
     $("menu").classList.add("hidden");
@@ -361,9 +363,15 @@ function checkLevelComplete() {
         score += 300;
 
         if (level < Object.keys(levelConfig).length) {
+            const completedLevel = level;
             level++;
-            setupLevel();
-            alert("LEVEL " + (level - 1) + " COMPLETED! Keep restoring the terraces!");
+            playing = false;
+            waitingForNextLevel = true;
+            showMenu(
+                "LEVEL " + completedLevel + " COMPLETE",
+                "The terraces are safe. Continue to the next sluice challenge.",
+                "CONTINUE"
+            );
         } else {
             playing = false;
 
@@ -711,7 +719,17 @@ canvas.addEventListener("click", e => {
 });
 
 // START BUTTON
-$("startButton").addEventListener("click", startGame);
+$("startButton").addEventListener("click", () => {
+    if (waitingForNextLevel) {
+        waitingForNextLevel = false;
+        $("menu").classList.add("hidden");
+        setupLevel();
+        playing = true;
+        return;
+    }
+
+    startGame();
+});
 
 // INITIAL SCREEN
 setupLevel();
