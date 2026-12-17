@@ -31,48 +31,54 @@ let drain = {x: 820, y: 390, open: false};
 
 const gravity = 900;
 
+const levelConfig = {
+    1: {
+        startWater: 25,
+        platforms: [
+            {x: 0, y: 450, w: 240, h: 50},
+            {x: 280, y: 410, w: 170, h: 90},
+            {x: 490, y: 365, w: 170, h: 135},
+            {x: 700, y: 420, w: 200, h: 80}
+        ],
+        gears: [{x: 450, y: 300, angle: 0, speed: 0}],
+        targets: [{x: 750, y: 200, active: false}],
+        objective: "Rotate the gear and aim the laser at the target. Open the drain!"
+    },
+    2: {
+        startWater: 45,
+        platforms: [
+            {x: 0, y: 450, w: 240, h: 50},
+            {x: 280, y: 410, w: 170, h: 90},
+            {x: 490, y: 365, w: 170, h: 135},
+            {x: 700, y: 420, w: 200, h: 80}
+        ],
+        gears: [
+            {x: 400, y: 290, angle: 0, speed: 0},
+            {x: 550, y: 250, angle: 0, speed: 0}
+        ],
+        targets: [
+            {x: 680, y: 145, active: false},
+            {x: 810, y: 260, active: false}
+        ],
+        objective: "Align both laser targets and open the drainage gate before overflow!"
+    }
+};
+
 function setupLevel() {
     player.x = 70;
     player.y = 360;
     player.vx = 0;
     player.vy = 0;
 
-    water = level === 1 ? 25 : 45;
+    const config = levelConfig[level];
+    water = config.startWater;
     elapsed = 0;
     drain.open = false;
 
-    platforms = [
-        {x: 0, y: 450, w: 240, h: 50},
-        {x: 280, y: 410, w: 170, h: 90},
-        {x: 490, y: 365, w: 170, h: 135},
-        {x: 700, y: 420, w: 200, h: 80}
-    ];
-
-    if (level === 1) {
-        gears = [
-            {x: 450, y: 300, angle: 0, speed: 0}
-        ];
-
-        targets = [
-            {x: 750, y: 200, active: false}
-        ];
-
-        $("objective").textContent =
-            "Rotate the gear and aim the laser at the target. Open the drain!";
-    } else {
-        gears = [
-            {x: 400, y: 290, angle: 0, speed: 0},
-            {x: 550, y: 250, angle: 0, speed: 0}
-        ];
-
-        targets = [
-            {x: 680, y: 145, active: false},
-            {x: 810, y: 260, active: false}
-        ];
-
-        $("objective").textContent =
-            "Align both laser targets and open the drainage gate before overflow!";
-    }
+    platforms = config.platforms.map(platform => ({...platform}));
+    gears = config.gears.map(gear => ({...gear}));
+    targets = config.targets.map(target => ({...target}));
+    $("objective").textContent = config.objective;
 
     updateHUD();
 }
